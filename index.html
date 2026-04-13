@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitcoin ETF Price Impact Model — Lim (2026)</title>
+<meta name="description" content="Interactive companion to 'Liquidity Fragmentation and the Price Impact of ETF Flows' by Boon Chuan Lim. $100M ETF inflow causes 0.20% BTC price increase.">
+<style>
+  :root { --bg:#0a0f1a; --card:#111827; --border:#1e293b; --accent:#f59e0b; --accent-dim:#92400e;
+    --green:#10b981; --red:#ef4444; --text:#e2e8f0; --muted:#94a3b8; --blue:#3b82f6; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter','Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .container { max-width:960px; margin:0 auto; padding:24px 16px; }
+  .header { text-align:center; margin-bottom:32px; }
+  .header .tag { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  .header h1 { font-size:26px; font-weight:700; line-height:1.3; }
+  .header .sub { font-size:13px; color:var(--muted); margin-top:6px; }
+  .badges { display:flex; justify-content:center; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .badge { font-size:11px; padding:4px 12px; border-radius:20px; background:var(--accent-dim); color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px; }
+  .card-title { font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); margin-bottom:16px; }
+  .stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+  .stat { text-align:center; padding:12px; }
+  .stat-value { font-size:22px; font-weight:700; }
+  .stat-label { font-size:11px; color:var(--muted); margin-top:4px; }
+  .stat-sub { font-size:10px; color:var(--muted); }
+  .slider-wrap { margin:16px 0; }
+  .slider-wrap label { font-size:11px; color:var(--muted); display:block; margin-bottom:6px; }
+  .slider-wrap input[type=range] { width:100%; height:6px; border-radius:3px; appearance:none; background:var(--border); outline:none; }
+  .slider-wrap input[type=range]::-webkit-slider-thumb { appearance:none; width:18px; height:18px; border-radius:50%; background:var(--accent); cursor:pointer; }
+  .slider-row { display:flex; justify-content:space-between; align-items:center; margin-top:4px; }
+  .slider-row span { font-size:11px; color:var(--muted); }
+  .flow-value { font-size:20px; font-weight:700; }
+  .btn-group { display:flex; gap:6px; margin-top:12px; justify-content:center; }
+  .btn { padding:6px 14px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--muted); transition:all .2s; }
+  .btn.active { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+  .divider { border-top:1px solid var(--border); margin:16px 0; }
+  .pred-row { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:8px; background:var(--bg); margin-bottom:8px; }
+  .pred-check { width:22px; height:22px; border-radius:50%; background:#065f46; color:var(--green); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+  .pred-name { font-size:13px; font-weight:500; flex:1; }
+  .pred-detail { font-size:11px; color:var(--muted); }
+  .pred-t { font-size:11px; font-family:monospace; padding:3px 8px; border-radius:4px; background:var(--border); white-space:nowrap; }
+  .rev-chart { display:flex; align-items:flex-end; gap:4px; height:100px; margin:16px 0; }
+  .rev-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; position:relative; }
+  .rev-t { font-size:10px; font-family:monospace; position:absolute; top:0; }
+  .rev-bar { width:100%; border-radius:3px 3px 0 0; min-height:4px; }
+  .rev-label { font-size:9px; color:var(--muted); margin-top:4px; }
+  .iv-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media(max-width:600px) { .iv-grid { grid-template-columns:1fr; } }
+  .iv-box { padding:12px; border-radius:8px; background:var(--bg); }
+  .iv-box-title { font-size:11px; font-weight:600; color:var(--accent); margin-bottom:8px; }
+  .iv-row { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
+  .iv-row span:last-child { font-family:monospace; }
+  .footer { text-align:center; font-size:11px; color:var(--muted); padding:24px 0; }
+  .footer a { color:var(--accent); text-decoration:none; }
+  .green { color:var(--green); } .red { color:var(--red); } .amber { color:var(--accent); } .blue { color:var(--blue); }
+  .links { display:flex; justify-content:center; gap:16px; margin-top:12px; }
+  .links a { font-size:12px; color:var(--accent); text-decoration:none; padding:6px 16px; border:1px solid var(--accent-dim); border-radius:6px; transition:all .2s; }
+  .links a:hover { background:var(--accent-dim); }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="tag">Research Paper Companion</div>
+    <h1>Bitcoin ETF Price Impact Model</h1>
+    <div class="sub">Lim, Boon Chuan (2026) — "Liquidity Fragmentation and the Price Impact of ETF Flows"</div>
+    <div class="badges">
+      <span class="badge">563 trading days</span>
+      <span class="badge">$56.75B cumulative flows</span>
+      <span class="badge">Jan 2024 – Apr 2026</span>
+    </div>
+    <div class="links">
+      <a href="https://papers.ssrn.com/" target="_blank">📄 SSRN Paper</a>
+      <a href="https://github.com/boonchuan/btc-etf-price-impact" target="_blank">💻 GitHub</a>
+    </div>
+  </div>
+
+  <!-- Calculator -->
+  <div class="card">
+    <div class="card-title">Price Impact Calculator</div>
+    <div class="slider-wrap">
+      <label>Net ETF Flow ($ millions)</label>
+      <input type="range" id="flowSlider" min="-1000" max="1400" value="100">
+      <div class="slider-row">
+        <span>-$1,000M</span>
+        <span class="flow-value" id="flowDisplay">+$100M</span>
+        <span>+$1,400M</span>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn" id="btnOLS" onclick="setMode('ols')">OLS</button>
+      <button class="btn active" id="btnIV" onclick="setMode('iv')">IV (causal)</button>
+    </div>
+    <div class="divider"></div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-value" id="predReturn">+0.20%</div><div class="stat-label">Predicted BTC Return</div></div>
+      <div class="stat"><div class="stat-value" id="predPrice">$100,195</div><div class="stat-label">If BTC = $100,000</div><div class="stat-sub" id="predDelta">+$195</div></div>
+      <div class="stat"><div class="stat-value blue" id="coeffDisplay">0.0000195</div><div class="stat-label" id="coeffLabel">IV coefficient (t = 2.65)</div></div>
+    </div>
+  </div>
+
+  <!-- Key Stats -->
+  <div class="stats-row" style="margin-bottom:16px;">
+    <div class="card"><div class="stat"><div class="stat-value green">+0.41%</div><div class="stat-label">OLS: $100M → BTC</div><div class="stat-sub">t = 10.38</div></div></div>
+    <div class="card"><div class="stat"><div class="stat-value amber">+0.20%</div><div class="stat-label">IV (causal): $100M → BTC</div><div class="stat-sub">t = 2.65</div></div></div>
+    <div class="card"><div class="stat"><div class="stat-value blue">21.5%</div><div class="stat-label">R² (with lag return)</div><div class="stat-sub">Flows explain returns</div></div></div>
+    <div class="card"><div class="stat"><div class="stat-value">0.530</div><div class="stat-label">Flow Autocorrelation</div><div class="stat-sub">High persistence</div></div></div>
+  </div>
+
+  <!-- Predictions -->
+  <div class="card">
+    <div class="card-title">Model Predictions — All Four Confirmed</div>
+    <div class="pred-row"><div class="pred-check">✓</div><div style="flex:1"><div class="pred-name">Linear price impact</div><div class="pred-detail">Q² insignificant at 5%</div></div><div class="pred-t">t = -1.86</div></div>
+    <div class="pred-row"><div class="pred-check">✓</div><div style="flex:1"><div class="pred-name">Volatility amplifies impact</div><div class="pred-detail">Flow × Vol positive</div></div><div class="pred-t">t = 2.51</div></div>
+    <div class="pred-row"><div class="pred-check">✓</div><div style="flex:1"><div class="pred-name">No reversal (12 months)</div><div class="pred-detail">Permanent price impact — contrasts Lou (2012)</div></div><div class="pred-t">t = 0.07</div></div>
+    <div class="pred-row"><div class="pred-check">✓</div><div style="flex:1"><div class="pred-name">Next-day predictability</div><div class="pred-detail">Flow autocorrelation = 0.53</div></div><div class="pred-t">t = 2.26</div></div>
+  </div>
+
+  <!-- Reversal Chart -->
+  <div class="card">
+    <div class="card-title">No Reversal at Any Horizon (up to 12 months)</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Lou (2012) finds equity fund flow reversal at 1–4 quarters. Bitcoin ETFs: none. Dashed = significance threshold (|t| = 1.96).</div>
+    <div class="rev-chart" id="revChart"></div>
+    <div style="display:flex;gap:12px;font-size:10px;color:var(--muted);margin-top:8px;">
+      <span>🟩 Positive (no reversal)</span>
+      <span>⬜ Negative (but insignificant)</span>
+    </div>
+  </div>
+
+  <!-- IV Robustness -->
+  <div class="card">
+    <div class="card-title">IV Identification — Bulletproof</div>
+    <div class="iv-grid">
+      <div class="iv-box">
+        <div class="iv-box-title">Instrument Strength</div>
+        <div class="iv-row"><span>First-stage F</span><span>89.5</span></div>
+        <div class="iv-row"><span>Stock-Yogo threshold</span><span>10.0</span></div>
+        <div class="iv-row"><span>Flow autocorrelation</span><span>0.530</span></div>
+      </div>
+      <div class="iv-box">
+        <div class="iv-box-title">Exclusion Restriction</div>
+        <div class="iv-row"><span>Conley threshold</span><span>160% of OLS</span></div>
+        <div class="iv-row"><span>Hansen J p-value</span><span>0.618</span></div>
+        <div class="iv-row"><span>Violation direction</span><span class="green">Conservative</span></div>
+      </div>
+      <div class="iv-box">
+        <div class="iv-box-title">Placebo Tests</div>
+        <div class="iv-row"><span>Predicts Gold?</span><span class="green">No (t=0.76)</span></div>
+        <div class="iv-row"><span>Predicts S&P?</span><span class="green">No (t=-0.07)</span></div>
+        <div class="iv-row"><span>BTC-specific?</span><span class="green">Yes</span></div>
+      </div>
+      <div class="iv-box">
+        <div class="iv-box-title">Reduced Form</div>
+        <div class="iv-row"><span>π₁ (lag flow → return)</span><span>t = 2.26</span></div>
+        <div class="iv-row"><span>γ after controlling Q(t)</span><span>−0.0000128</span></div>
+        <div class="iv-row"><span>IV is</span><span class="green">Lower bound</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Lim, Boon Chuan (2026). "Liquidity Fragmentation and the Price Impact of ETF Flows: A Model of Cross-Venue Arbitrage in Cryptocurrency Markets."
+    <br>Data: <a href="https://farside.co.uk/btc/" target="_blank">Farside Investors</a> · Code: <a href="https://github.com/boonchuan/btc-etf-price-impact" target="_blank">GitHub</a> · Paper: <a href="https://papers.ssrn.com/" target="_blank">SSRN</a>
+  </div>
+</div>
+
+<script>
+let mode = 'iv';
+const coeffs = { ols: 0.0000407, iv: 0.0000195 };
+const tstats = { ols: '10.38', iv: '2.65' };
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btnOLS').className = m === 'ols' ? 'btn active' : 'btn';
+  document.getElementById('btnIV').className = m === 'iv' ? 'btn active' : 'btn';
+  updateCalc();
+}
+
+function updateCalc() {
+  const flow = parseInt(document.getElementById('flowSlider').value);
+  const coeff = coeffs[mode];
+  const ret = flow * coeff * 100;
+  const price = 100000 * (1 + flow * coeff);
+  const delta = price - 100000;
+
+  const fd = document.getElementById('flowDisplay');
+  fd.textContent = (flow >= 0 ? '+' : '') + '$' + flow + 'M';
+  fd.style.color = flow >= 0 ? 'var(--green)' : 'var(--red)';
+
+  const pr = document.getElementById('predReturn');
+  pr.textContent = (ret >= 0 ? '+' : '') + ret.toFixed(2) + '%';
+  pr.style.color = ret >= 0 ? 'var(--green)' : 'var(--red)';
+
+  document.getElementById('predPrice').textContent = '$' + Math.round(price).toLocaleString();
+  document.getElementById('predDelta').textContent = (delta >= 0 ? '+' : '') + '$' + Math.round(delta).toLocaleString();
+  document.getElementById('coeffDisplay').textContent = coeff.toFixed(7);
+  document.getElementById('coeffLabel').textContent = mode.toUpperCase() + ' coefficient (t = ' + tstats[mode] + ')';
+}
+
+// Reversal chart
+const revData = [
+  {k:'1d',t:2.19},{k:'1w',t:0.26},{k:'2w',t:0.83},{k:'1m',t:0.65},
+  {k:'2m',t:-0.35},{k:'3m',t:-0.57},{k:'4.5m',t:-1.61},{k:'6m',t:-1.81},
+  {k:'9m',t:-1.12},{k:'12m',t:0.07}
+];
+const maxT = 2.5;
+const chart = document.getElementById('revChart');
+revData.forEach(d => {
+  const wrap = document.createElement('div');
+  wrap.className = 'rev-bar-wrap';
+  const h = Math.max(Math.abs(d.t) / maxT * 100, 5);
+  const color = Math.abs(d.t) > 1.96 ? 'var(--red)' : d.t >= 0 ? 'var(--green)' : '#334155';
+  wrap.innerHTML = `<div class="rev-t" style="color:${Math.abs(d.t)>1.96?'var(--red)':'var(--muted)'}">${d.t.toFixed(1)}</div>
+    <div class="rev-bar" style="height:${h}%;background:${color};opacity:0.7"></div>
+    <div class="rev-label">${d.k}</div>`;
+  chart.appendChild(wrap);
+});
+
+document.getElementById('flowSlider').addEventListener('input', updateCalc);
+updateCalc();
+</script>
+</body>
+</html>
